@@ -941,88 +941,191 @@
 </head>
 <body class="antialiased selection:bg-navy-800 selection:text-white">
 
-    <!-- Toast Notification Container (Pengganti alert()) -->
-    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Custom Confirmation Modal (Pengganti confirm()) -->
-    <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
-            <div class="flex items-center gap-3 text-navy-900 mb-3">
-                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+    <!-- ===================================================================== -->
+    <!-- HALAMAN LOGIN & SIGN UP (GERBANG KEAMANAN SISTEM)                     -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen-overlay" class="no-print fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto">
+            <!-- Header Kartu Auth -->
+            <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-ocean-600 px-6 py-6 text-white text-center relative">
+                <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center mx-auto mb-3 shadow-inner">
+                    <i data-lucide="anchor" class="w-6 h-6 text-ocean-300"></i>
                 </div>
-                <h3 id="confirm-title" class="font-display font-bold text-lg">Konfirmasi Tindakan</h3>
+                <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-wide">PT. MARINDO JAYA MAROS</h1>
+                <p class="text-xs text-navy-200 mt-1">Sistem Billing, Logistik &amp; Rekapitulasi Invoice</p>
             </div>
-            <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
-            <div class="flex justify-end gap-2.5">
-                <button id="confirm-cancel" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
-                <button id="confirm-ok" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-navy-800 hover:bg-navy-900 transition">Ya, Lanjutkan</button>
+
+            <!-- Tab Switcher Login / Daftar -->
+            <div class="px-6 pt-5">
+                <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
+                    <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                        Masuk (Login)
+                    </button>
+                    <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-navy-900 transition cursor-pointer">
+                        Daftar Akun (Sign Up)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pesan Error / Sukses Auth -->
+            <div id="auth-feedback-box" class="hidden mx-6 mt-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border"></div>
+
+            <!-- Form Login / Sign Up -->
+            <form id="auth-main-form" onsubmit="handleAuthFormSubmit(event)" class="p-6 space-y-4 text-sm">
+                <div id="auth-name-wrap" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap / Jabatan Staf</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="auth-display-name" placeholder="Mis: Admin Keuangan / Siti" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Email <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="auth-email" required placeholder="nama@perusahaan.com" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-slate-700">Kata Sandi (Password) <span class="text-rose-500">*</span></label>
+                        <button type="button" id="auth-forgot-btn" onclick="handleForgotPassword()" class="text-[11px] font-semibold text-ocean-600 hover:text-navy-900 transition cursor-pointer">
+                            Lupa Password?
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white transition">
+                        <button type="button" onclick="toggleAuthPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition cursor-pointer" title="Tampilkan / Sembunyikan Password">
+                            <i id="auth-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="auth-confirm-pass-wrap" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Kata Sandi <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="auth-password-confirm" minlength="6" placeholder="Ulangi kata sandi" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-display font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="log-in" class="w-4 h-4 text-ocean-300"></i>
+                    <span id="auth-submit-label">Masuk ke Sistem</span>
+                </button>
+            </form>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200/80 text-center text-[11px] text-slate-500">
+                Data tersinkronisasi aman &amp; real-time untuk seluruh staf PT. Marindo Jaya Maros.
             </div>
         </div>
     </div>
 
-    <!-- NAVBAR & TOOLBAR ATAS (Disembunyikan saat Print) -->
-    <header class="no-print sticky top-0 z-40 bg-navy-950 text-white border-b border-navy-800 shadow-md">
-        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between py-2 sm:py-2.5 gap-2 sm:gap-3">
-                <!-- Brand Title -->
-                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-ocean-500 to-navy-600 flex items-center justify-center shadow-inner border border-ocean-400/30 shrink-0">
+    <!-- Toast Notification Container (Pengganti alert()) -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 id="confirm-title" class="font-display font-bold text-base text-navy-950">Konfirmasi</h3>
+                    <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center justify-end gap-2">
+                <button type="button" id="confirm-cancel" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="confirm-ok" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 hover:bg-navy-800 text-white shadow-sm transition cursor-pointer">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER NAVIGASI APLIKASI (NO PRINT)                                   -->
+    <!-- ===================================================================== -->
+    <header id="app-main-header" class="no-print hidden sticky top-0 z-40 bg-navy-950 text-white border-b border-navy-800/90 shadow-md">
+        <div class="max-w-[1400px] mx-auto px-3 sm:px-6">
+            <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 py-2.5">
+                <!-- Kiri: Brand Title -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-ocean-500 to-navy-700 flex items-center justify-center shadow-inner border border-ocean-400/30 shrink-0">
                         <i data-lucide="anchor" class="w-4 h-4 text-white"></i>
                     </div>
-                    <div class="min-w-0">
-                        <h1 class="font-display font-bold text-xs sm:text-base tracking-wide leading-tight truncate">PT. MARINDO JAYA MAROS</h1>
-                        <p class="text-[11px] text-navy-200 hidden lg:block whitespace-nowrap">Sistem Billing &amp; Rekapitulasi Invoice Perikanan</p>
+                    <div class="leading-tight">
+                        <span class="font-display font-extrabold text-xs sm:text-sm tracking-wide block text-white whitespace-nowrap">PT. MARINDO JAYA MAROS</span>
+                        <span class="text-[10px] text-ocean-300 font-medium hidden sm:block whitespace-nowrap">Billing, Logistik &amp; Rekapitulasi</span>
                     </div>
                 </div>
 
-                <!-- Navigation Tabs & Primary Actions -->
-                <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
-                    <!-- Tab Switcher -->
-                    <div class="bg-navy-900 p-0.5 sm:p-1 rounded-lg flex items-center border border-navy-800 shrink-0">
-                        <button onclick="switchTab('editor')" id="tab-btn-editor" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-[11px] sm:text-xs font-semibold bg-ocean-600 text-white shadow-xs transition whitespace-nowrap">
-                            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Invoice</span>
-                        </button>
-                        <button onclick="switchTab('buyers')" id="tab-btn-buyers" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-navy-200 hover:text-white transition whitespace-nowrap">
-                            <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Buyer</span>
-                            <span id="buyer-badge" class="px-1.5 py-0.2 bg-navy-700 text-ocean-300 rounded-full text-[10px] font-bold">0</span>
-                        </button>
-                        <button onclick="switchTab('products')" id="tab-btn-products" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-navy-200 hover:text-white transition whitespace-nowrap">
-                            <i data-lucide="fish" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Produk</span>
-                            <span id="product-badge" class="px-1.5 py-0.2 bg-navy-700 text-ocean-300 rounded-full text-[10px] font-bold">0</span>
-                        </button>
-                        <button onclick="switchTab('rekap')" id="tab-btn-rekap" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-navy-200 hover:text-white transition whitespace-nowrap">
-                            <i data-lucide="folder-kanban" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Rekap</span>
-                            <span id="rekap-badge" class="px-1.5 py-0.2 bg-navy-700 text-ocean-300 rounded-full text-[10px] font-bold">0</span>
-                            <span id="overdue-nav-badge" class="hidden px-1.5 py-0.2 bg-rose-600 text-white rounded-full text-[10px] font-bold animate-pulse" title="Invoice Jatuh Tempo">0</span>
-                        </button>
-                    </div>
+                <!-- Tengah: Navigation Tabs -->
+                <nav class="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between sm:justify-start gap-1 bg-navy-900/90 p-1 rounded-xl border border-navy-800 overflow-x-auto">
+                    <button type="button" id="tab-btn-editor" onclick="switchTab('editor')" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-ocean-600 text-white shadow-xs transition whitespace-nowrap">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Invoice</span>
+                    </button>
+                    <button type="button" id="tab-btn-buyers" onclick="switchTab('buyers')" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-navy-200 hover:text-white transition whitespace-nowrap">
+                        <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Buyer</span>
+                        <span id="buyer-badge" class="px-1.5 py-0.2 rounded-full bg-navy-800 text-[10px] font-bold text-ocean-300">0</span>
+                    </button>
+                    <button type="button" id="tab-btn-products" onclick="switchTab('products')" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-navy-200 hover:text-white transition whitespace-nowrap">
+                        <i data-lucide="fish" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Produk</span>
+                        <span id="product-badge" class="px-1.5 py-0.2 rounded-full bg-navy-800 text-[10px] font-bold text-ocean-300">0</span>
+                    </button>
+                    <button type="button" id="tab-btn-rekap" onclick="switchTab('rekap')" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-navy-200 hover:text-white transition whitespace-nowrap">
+                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Rekap</span>
+                        <span id="rekap-badge" class="px-1.5 py-0.2 rounded-full bg-navy-800 text-[10px] font-bold text-ocean-300">0</span>
+                        <span id="overdue-nav-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-[10px] font-bold text-white" title="Invoice Jatuh Tempo">0</span>
+                    </button>
+                </nav>
 
+                <!-- Kanan: Status Cloud, Tombol Aksi & Akun -->
+                <div class="order-2 lg:order-3 flex items-center gap-1.5 shrink-0 ml-auto lg:ml-0">
                     <!-- Quick Action Buttons (Visible on Editor Tab) -->
-                    <div id="editor-toolbar-actions" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                        <div id="cloud-sync-pill" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium bg-navy-800 border border-navy-700 text-navy-100 whitespace-nowrap shrink-0" title="Status Sinkronisasi Multi-Device Real-Time">
+                    <div id="editor-toolbar-actions" class="flex items-center gap-1.5 shrink-0">
+                        <div id="cloud-sync-pill" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium bg-navy-900 border border-navy-800 text-navy-100 whitespace-nowrap shrink-0" title="Status Sinkronisasi Multi-Device Real-Time">
                             <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                            <span id="cloud-sync-label">Menghubungkan...</span>
+                            <span id="cloud-sync-label" class="hidden sm:inline">Menghubungkan...</span>
                         </div>
-                        <button onclick="refreshPageApp()" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium bg-navy-800 hover:bg-navy-700 text-navy-100 border border-navy-700 transition whitespace-nowrap" title="Refresh Halaman">
+                        <button type="button" onclick="refreshPageApp()" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium bg-navy-800 hover:bg-navy-700 text-navy-100 border border-navy-700 transition whitespace-nowrap cursor-pointer" title="Refresh Halaman">
                             <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-ocean-400 shrink-0"></i>
-                            <span class="hidden md:inline">Refresh</span>
+                            <span class="hidden xl:inline">Refresh</span>
                         </button>
-                        <button onclick="confirmNewInvoice()" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium bg-navy-800 hover:bg-navy-700 text-navy-100 border border-navy-700 transition whitespace-nowrap" title="Buat Invoice Baru & Naikkan Nomor Urut">
+                        <button type="button" onclick="confirmNewInvoice()" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium bg-navy-800 hover:bg-navy-700 text-navy-100 border border-navy-700 transition whitespace-nowrap cursor-pointer" title="Buat Invoice Baru & Naikkan Nomor Urut">
                             <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-ocean-400 shrink-0"></i>
-                            <span>Baru</span>
+                            <span class="hidden md:inline">Baru</span>
                         </button>
-                        <button onclick="printInvoiceDocument()" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-ocean-600 hover:bg-ocean-500 text-white shadow-sm transition whitespace-nowrap" title="Cetak Dokumen (F4 / PDF)">
+                        <button type="button" onclick="printInvoiceDocument()" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-ocean-600 hover:bg-ocean-500 text-white shadow-xs transition whitespace-nowrap cursor-pointer" title="Cetak Dokumen (F4 / PDF)">
                             <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Cetak</span>
                         </button>
-                        <button onclick="saveInvoiceToRekap()" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition whitespace-nowrap" title="Simpan ke Rekap">
+                        <button type="button" onclick="saveInvoiceToRekap()" class="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition whitespace-nowrap cursor-pointer" title="Simpan ke Rekap">
                             <i data-lucide="save" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Simpan</span>
+                        </button>
+                    </div>
+
+                    <!-- Profil User Aktif & Tombol Keluar (Logout) -->
+                    <div id="user-account-controls" class="hidden items-center gap-1.5 pl-1.5 border-l border-navy-800 shrink-0">
+                        <div class="hidden 2xl:flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-navy-900 border border-navy-800 text-[11px] text-navy-100 max-w-[160px]" title="Akun Pengguna Aktif">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5 text-ocean-400 shrink-0"></i>
+                            <span id="active-user-email" class="truncate font-medium">user@marindo.com</span>
+                        </div>
+                        <button type="button" onclick="confirmUserLogout()" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-950/90 hover:bg-rose-800 text-rose-200 hover:text-white border border-rose-800/70 transition whitespace-nowrap cursor-pointer" title="Keluar dari Akun">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="hidden md:inline">Keluar</span>
                         </button>
                     </div>
                 </div>
@@ -1056,7 +1159,7 @@
     <!-- ===================================================================== -->
     <!-- VIEW 1: EDITOR & PREVIEW DOKUMEN INVOICE (F4 LAYOUT)                   -->
     <!-- ===================================================================== -->
-    <main id="view-editor" class="py-6 px-3 sm:px-6 lg:px-8">
+    <main id="view-editor" class="hidden py-6 px-3 sm:px-6 lg:px-8">
 
         <!-- Control Bar Seragam dengan Jenis Dokumen + Panel Checklist (No Print) -->
         <div class="no-print max-w-[215mm] mx-auto mb-4 space-y-2 text-xs">
@@ -2157,7 +2260,16 @@
     <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            sendPasswordResetEmail,
+            signOut,
+            signInWithCustomToken,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'marindo-invoice-app';
@@ -2175,6 +2287,8 @@
         let auth = null;
         let currentUser = null;
         let cloudReady = false;
+        let activeUnsubscribers = [];
+        let currentAuthMode = 'login';
 
         // State memori tersinkronisasi secara real-time antar perangkat & pengguna
         let cloudRekapList = [];
@@ -2207,6 +2321,261 @@
             return encodeURIComponent(String(rawKey || '').trim()).replace(/\./g, '%2E');
         }
 
+        function detachCloudListeners() {
+            activeUnsubscribers.forEach(unsub => {
+                try { if (typeof unsub === 'function') unsub(); } catch (e) {}
+            });
+            activeUnsubscribers = [];
+        }
+
+        function attachCloudListeners(user) {
+            detachCloudListeners();
+            if (!db || !user) return;
+
+            cloudReady = true;
+            const userLabel = user.displayName || user.email || user.uid;
+            updateCloudSyncStatus('online', `Terhubung • Akun: ${userLabel}`);
+
+            // 1. Real-time Listener: Rekapitulasi Invoice
+            const rekapCol = collection(db, 'artifacts', appId, 'public', 'data', 'invoices');
+            const unsubRekap = onSnapshot(rekapCol, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data && data.invNumber) {
+                        items.push(data);
+                    }
+                });
+                items.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                cloudRekapList = items;
+                window.updateRekapBadge?.();
+                window.updateOverdueAlertBanner?.();
+                window.populateLogisticsInvoiceSourceDropdown?.();
+                if (!document.getElementById('view-rekap')?.classList.contains('hidden')) {
+                    window.renderRekapTable?.();
+                }
+            }, (err) => {
+                console.error('Error listener invoices:', err);
+                updateCloudSyncStatus('offline', 'Gagal sinkronisasi data invoice');
+            });
+            activeUnsubscribers.push(unsubRekap);
+
+            // 2. Real-time Listener: Database Buyer
+            const buyersCol = collection(db, 'artifacts', appId, 'public', 'data', 'buyers');
+            const unsubBuyers = onSnapshot(buyersCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data && data.name) {
+                        list.push(data);
+                    }
+                });
+                list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                cloudBuyerList = list;
+                window.updateBuyerBadge?.();
+                window.populateBuyerDropdown?.();
+                if (!document.getElementById('view-buyers')?.classList.contains('hidden')) {
+                    window.renderBuyersTable?.();
+                }
+            }, (err) => {
+                console.error('Error listener buyers:', err);
+            });
+            activeUnsubscribers.push(unsubBuyers);
+
+            // 3. Real-time Listener: Katalog Master Produk
+            const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'products');
+            const unsubProducts = onSnapshot(productsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data && data.name) {
+                        list.push(data);
+                    }
+                });
+                list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                cloudProductList = list;
+                window.updateProductBadge?.();
+                window.populateProductDropdown?.();
+                if (!document.getElementById('view-products')?.classList.contains('hidden')) {
+                    window.renderProductsTable?.();
+                }
+            }, (err) => {
+                console.error('Error listener products:', err);
+            });
+            activeUnsubscribers.push(unsubProducts);
+
+            // 4. Real-time Listener: Pengaturan Perusahaan, Rekening & Counter Nomor Invoice
+            const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'company_meta', 'main');
+            const unsubMeta = onSnapshot(metaDocRef, (docSnap) => {
+                if (!docSnap.exists()) return;
+                const meta = docSnap.data() || {};
+                if (meta.counter && !isNaN(parseInt(meta.counter, 10))) {
+                    cloudCounter = parseInt(meta.counter, 10);
+                }
+                if (meta.bankSettings && typeof meta.bankSettings === 'object') {
+                    cloudSettings = meta.bankSettings;
+                    window.applyBankSettingsObject?.(cloudSettings);
+                }
+            }, (err) => {
+                console.error('Error listener company_meta:', err);
+            });
+            activeUnsubscribers.push(unsubMeta);
+        }
+
+        function setAuthFeedback(message, type = 'error') {
+            const box = document.getElementById('auth-feedback-box');
+            if (!box) return;
+            if (!message) {
+                box.classList.add('hidden');
+                box.textContent = '';
+                return;
+            }
+            box.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+            if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+            } else {
+                box.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+            }
+            box.textContent = message;
+        }
+
+        function translateFirebaseAuthError(code) {
+            const map = {
+                'auth/invalid-email': 'Format alamat email tidak valid.',
+                'auth/user-disabled': 'Akun ini telah dinonaktifkan oleh administrator.',
+                'auth/user-not-found': 'Akun dengan email tersebut belum terdaftar. Silakan klik "Daftar Akun".',
+                'auth/wrong-password': 'Kata sandi yang Anda masukkan salah.',
+                'auth/invalid-credential': 'Email atau kata sandi salah. Silakan periksa kembali.',
+                'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan gunakan tab "Masuk (Login)".',
+                'auth/weak-password': 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.',
+                'auth/too-many-requests': 'Terlalu banyak percobaan login gagal. Coba beberapa saat lagi.',
+                'auth/operation-not-allowed': 'Login Email/Password belum diaktifkan di Firebase Console (Authentication > Sign-in method).'
+            };
+            return map[code] || `Terjadi kesalahan autentikasi (${code || 'unknown'}).`;
+        }
+
+        window.switchAuthMode = function(mode) {
+            currentAuthMode = mode === 'signup' ? 'signup' : 'login';
+            const tabLogin = document.getElementById('auth-tab-login');
+            const tabSignup = document.getElementById('auth-tab-signup');
+            const nameWrap = document.getElementById('auth-name-wrap');
+            const confirmWrap = document.getElementById('auth-confirm-pass-wrap');
+            const forgotBtn = document.getElementById('auth-forgot-btn');
+            const submitLabel = document.getElementById('auth-submit-label');
+            const confirmInput = document.getElementById('auth-password-confirm');
+
+            setAuthFeedback('');
+
+            if (currentAuthMode === 'signup') {
+                tabSignup.className = 'py-2 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
+                tabLogin.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-navy-900 transition cursor-pointer';
+                nameWrap?.classList.remove('hidden');
+                confirmWrap?.classList.remove('hidden');
+                forgotBtn?.classList.add('hidden');
+                if (confirmInput) confirmInput.required = true;
+                if (submitLabel) submitLabel.textContent = 'Buat Akun & Masuk';
+            } else {
+                tabLogin.className = 'py-2 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
+                tabSignup.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-navy-900 transition cursor-pointer';
+                nameWrap?.classList.add('hidden');
+                confirmWrap?.classList.add('hidden');
+                forgotBtn?.classList.remove('hidden');
+                if (confirmInput) confirmInput.required = false;
+                if (submitLabel) submitLabel.textContent = 'Masuk ke Sistem';
+            }
+        };
+
+        window.toggleAuthPasswordVisibility = function() {
+            const passInput = document.getElementById('auth-password');
+            const eyeIcon = document.getElementById('auth-eye-icon');
+            if (!passInput) return;
+            const isHidden = passInput.type === 'password';
+            passInput.type = isHidden ? 'text' : 'password';
+            if (eyeIcon) {
+                eyeIcon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+                if (window.lucide) window.lucide.createIcons();
+            }
+        };
+
+        window.handleAuthFormSubmit = async function(event) {
+            event.preventDefault();
+            if (!auth) {
+                setAuthFeedback('Sistem autentikasi sedang memuat, silakan coba sebentar lagi.');
+                return;
+            }
+
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const password = document.getElementById('auth-password')?.value || '';
+            const confirmPass = document.getElementById('auth-password-confirm')?.value || '';
+            const displayName = (document.getElementById('auth-display-name')?.value || '').trim();
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const submitLabel = document.getElementById('auth-submit-label');
+
+            setAuthFeedback('');
+
+            if (currentAuthMode === 'signup' && password !== confirmPass) {
+                setAuthFeedback('Konfirmasi kata sandi tidak cocok.');
+                return;
+            }
+
+            try {
+                if (submitBtn) submitBtn.disabled = true;
+                if (submitLabel) submitLabel.textContent = currentAuthMode === 'signup' ? 'Mendaftarkan Akun...' : 'Memverifikasi...';
+
+                if (currentAuthMode === 'signup') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (displayName && cred.user) {
+                        await updateProfile(cred.user, { displayName });
+                    }
+                    window.showToast?.(`Selamat datang, ${displayName || email}! Akun berhasil dibuat.`, 'success');
+                } else {
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    window.showToast?.(`Berhasil masuk sebagai ${cred.user?.displayName || email}.`, 'success');
+                }
+                document.getElementById('auth-main-form')?.reset();
+            } catch (err) {
+                console.error('Auth error:', err);
+                setAuthFeedback(translateFirebaseAuthError(err.code));
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitLabel) {
+                    submitLabel.textContent = currentAuthMode === 'signup' ? 'Buat Akun & Masuk' : 'Masuk ke Sistem';
+                }
+            }
+        };
+
+        window.handleForgotPassword = async function() {
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            if (!email) {
+                setAuthFeedback('Masukkan alamat email Anda terlebih dahulu pada kolom Email di bawah.');
+                document.getElementById('auth-email')?.focus();
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                setAuthFeedback(`Tautan reset kata sandi telah dikirim ke ${email}. Periksa kotak masuk atau folder spam email Anda.`, 'success');
+            } catch (err) {
+                setAuthFeedback(translateFirebaseAuthError(err.code));
+            }
+        };
+
+        window.confirmUserLogout = function() {
+            if (typeof window.openConfirmModal === 'function') {
+                window.openConfirmModal(
+                    'Keluar dari Sistem?',
+                    'Anda akan keluar dari sesi akun ini dan kembali ke halaman Login. Pastikan perubahan invoice terbaru sudah disimpan.',
+                    async () => {
+                        try {
+                            await signOut(auth);
+                            window.showToast?.('Anda telah keluar dari sistem.', 'info');
+                        } catch (err) {
+                            window.showToast?.('Gagal keluar dari akun.', 'error');
+                        }
+                    }
+                );
+            }
+        };
+
         async function initCloudSync() {
             if (!firebaseConfig) {
                 updateCloudSyncStatus('offline', 'Konfigurasi cloud tidak ditemukan');
@@ -2218,101 +2587,45 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                const appHeader = document.getElementById('app-main-header');
+                const viewEditor = document.getElementById('view-editor');
 
-                currentUser = auth.currentUser;
                 onAuthStateChanged(auth, (user) => {
-                    currentUser = user;
-                });
+                    const isEmailAccount = Boolean(user && !user.isAnonymous && user.email);
+                    currentUser = isEmailAccount ? user : null;
+                    const authOverlay = document.getElementById('auth-screen-overlay');
+                    const accountControls = document.getElementById('user-account-controls');
+                    const userEmailEl = document.getElementById('active-user-email');
 
-                if (!currentUser) return;
-                cloudReady = true;
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
-
-                // 1. Real-time Listener: Rekapitulasi Invoice
-                const rekapCol = collection(db, 'artifacts', appId, 'public', 'data', 'invoices');
-                onSnapshot(rekapCol, (snapshot) => {
-                    const items = [];
-                    snapshot.forEach((docSnap) => {
-                        const data = docSnap.data();
-                        if (data && data.invNumber) {
-                            items.push(data);
+                    if (isEmailAccount) {
+                        authOverlay?.classList.add('hidden');
+                        appHeader?.classList.remove('hidden');
+                        viewEditor?.classList.remove('hidden');
+                        accountControls?.classList.remove('hidden');
+                        accountControls?.classList.add('flex');
+                        if (userEmailEl) {
+                            userEmailEl.textContent = user.displayName || user.email || 'Staf Marindo';
+                            userEmailEl.title = user.email || user.uid;
                         }
-                    });
-                    // Urutkan terbaru di atas
-                    items.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-                    cloudRekapList = items;
-                    window.updateRekapBadge?.();
-                    window.updateOverdueAlertBanner?.();
-                    window.populateLogisticsInvoiceSourceDropdown?.();
-                    if (!document.getElementById('view-rekap')?.classList.contains('hidden')) {
-                        window.renderRekapTable?.();
+                        attachCloudListeners(user);
+                    } else {
+                        cloudReady = false;
+                        detachCloudListeners();
+                        cloudRekapList = [];
+                        cloudBuyerList = [];
+                        cloudProductList = [];
+                        updateCloudSyncStatus('offline', 'Silakan login terlebih dahulu');
+                        appHeader?.classList.add('hidden');
+                        viewEditor?.classList.add('hidden');
+                        document.getElementById('view-buyers')?.classList.add('hidden');
+                        document.getElementById('view-products')?.classList.add('hidden');
+                        document.getElementById('view-rekap')?.classList.add('hidden');
+                        document.getElementById('overdue-global-banner')?.classList.add('hidden');
+                        accountControls?.classList.add('hidden');
+                        accountControls?.classList.remove('flex');
+                        authOverlay?.classList.remove('hidden');
+                        if (window.lucide) window.lucide.createIcons();
                     }
-                }, (err) => {
-                    console.error('Error listener invoices:', err);
-                    updateCloudSyncStatus('offline', 'Gagal sinkronisasi data invoice');
-                });
-
-                // 2. Real-time Listener: Database Buyer
-                const buyersCol = collection(db, 'artifacts', appId, 'public', 'data', 'buyers');
-                onSnapshot(buyersCol, (snapshot) => {
-                    const list = [];
-                    snapshot.forEach((docSnap) => {
-                        const data = docSnap.data();
-                        if (data && data.name) {
-                            list.push(data);
-                        }
-                    });
-                    list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-                    cloudBuyerList = list;
-                    window.updateBuyerBadge?.();
-                    window.populateBuyerDropdown?.();
-                    if (!document.getElementById('view-buyers')?.classList.contains('hidden')) {
-                        window.renderBuyersTable?.();
-                    }
-                }, (err) => {
-                    console.error('Error listener buyers:', err);
-                });
-
-                // 3. Real-time Listener: Katalog Master Produk
-                const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'products');
-                onSnapshot(productsCol, (snapshot) => {
-                    const list = [];
-                    snapshot.forEach((docSnap) => {
-                        const data = docSnap.data();
-                        if (data && data.name) {
-                            list.push(data);
-                        }
-                    });
-                    list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-                    cloudProductList = list;
-                    window.updateProductBadge?.();
-                    window.populateProductDropdown?.();
-                    if (!document.getElementById('view-products')?.classList.contains('hidden')) {
-                        window.renderProductsTable?.();
-                    }
-                }, (err) => {
-                    console.error('Error listener products:', err);
-                });
-
-                // 4. Real-time Listener: Pengaturan Perusahaan, Rekening & Counter Nomor Invoice
-                const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'company_meta', 'main');
-                onSnapshot(metaDocRef, (docSnap) => {
-                    if (!docSnap.exists()) return;
-                    const meta = docSnap.data() || {};
-                    if (meta.counter && !isNaN(parseInt(meta.counter, 10))) {
-                        cloudCounter = parseInt(meta.counter, 10);
-                    }
-                    if (meta.bankSettings && typeof meta.bankSettings === 'object') {
-                        cloudSettings = meta.bankSettings;
-                        window.applyBankSettingsObject?.(cloudSettings);
-                    }
-                }, (err) => {
-                    console.error('Error listener company_meta:', err);
                 });
             } catch (e) {
                 console.error('Inisialisasi Cloud Sync gagal:', e);
@@ -2331,9 +2644,9 @@
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(record.invNumber));
                 await setDoc(docRef, {
                     ...record,
-                    lastEditedBy: currentUser.uid
+                    lastEditedBy: currentUser.email || currentUser.uid
                 });
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
+                updateCloudSyncStatus('online', `Terhubung • Akun: ${currentUser.email || currentUser.uid}`);
                 return true;
             },
             deleteInvoice: async (invNumber) => {
@@ -2341,7 +2654,7 @@
                 updateCloudSyncStatus('syncing');
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(invNumber));
                 await deleteDoc(docRef);
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
+                updateCloudSyncStatus('online', `Terhubung • Akun: ${currentUser.email || currentUser.uid}`);
                 return true;
             },
             getBuyers: () => cloudBuyerList,
@@ -2350,7 +2663,7 @@
                 updateCloudSyncStatus('syncing');
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerObj.id));
                 await setDoc(docRef, buyerObj);
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
+                updateCloudSyncStatus('online', `Terhubung • Akun: ${currentUser.email || currentUser.uid}`);
                 return true;
             },
             deleteBuyer: async (buyerId) => {
@@ -2358,7 +2671,7 @@
                 updateCloudSyncStatus('syncing');
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerId));
                 await deleteDoc(docRef);
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
+                updateCloudSyncStatus('online', `Terhubung • Akun: ${currentUser.email || currentUser.uid}`);
                 return true;
             },
             getProducts: () => cloudProductList,
@@ -2367,7 +2680,7 @@
                 updateCloudSyncStatus('syncing');
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(prodObj.id));
                 await setDoc(docRef, prodObj);
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
+                updateCloudSyncStatus('online', `Terhubung • Akun: ${currentUser.email || currentUser.uid}`);
                 return true;
             },
             deleteProduct: async (productId) => {
@@ -2375,7 +2688,7 @@
                 updateCloudSyncStatus('syncing');
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(productId));
                 await deleteDoc(docRef);
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
+                updateCloudSyncStatus('online', `Terhubung • Akun: ${currentUser.email || currentUser.uid}`);
                 return true;
             },
             getCounter: () => cloudCounter,
@@ -2392,7 +2705,7 @@
                 updateCloudSyncStatus('syncing');
                 const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'company_meta', 'main');
                 await setDoc(metaDocRef, { bankSettings: settings }, { merge: true });
-                updateCloudSyncStatus('online', `Terhubung • User ID: ${currentUser.uid}`);
+                updateCloudSyncStatus('online', `Terhubung • Akun: ${currentUser.email || currentUser.uid}`);
                 return true;
             }
         };
