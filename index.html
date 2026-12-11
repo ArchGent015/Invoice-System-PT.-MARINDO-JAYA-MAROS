@@ -1290,15 +1290,15 @@
     <!-- ===================================================================== -->
     <!-- HALAMAN LOGIN & SIGN UP (GERBANG KEAMANAN WAJIB + SECURITY CODE)      -->
     <!-- ===================================================================== -->
-    <div id="auth-screen-overlay" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4 overflow-y-auto">
+    <div id="auth-screen-overlay" class="no-print fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4 overflow-y-auto">
         <script>
             (function () {
                 try {
-                    if (sessionStorage.getItem('mjm_auth_session_active_v1') !== '1') {
+                    if (sessionStorage.getItem('mjm_auth_session_active_v1') === '1') {
                         var el = document.getElementById('auth-screen-overlay');
                         if (el) {
-                            el.classList.remove('hidden');
-                            el.classList.add('flex');
+                            el.classList.add('hidden');
+                            el.classList.remove('flex');
                         }
                     }
                 } catch (e) {}
@@ -1390,7 +1390,7 @@
                 </button>
             </form>
 
-            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200/80 text-center text-[11px] text-slate-500">
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200/80 text-center text-[10px] sm:text-[10.5px] text-slate-500 whitespace-nowrap overflow-hidden text-ellipsis">
                 Akses sistem dilindungi autentikasi &amp; sinkronisasi Cloud PT. Marindo Jaya Maros.
             </div>
         </div>
@@ -2676,21 +2676,18 @@
             signOut,
             onAuthStateChanged,
             setPersistence,
-            browserLocalPersistence
+            browserSessionPersistence
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const REGISTRATION_SECURITY_CODE = 'Marindo888';
         const SESSION_HINT_KEY = 'mjm_auth_session_active_v1';
+        const IDLE_LOGOUT_MINUTES = 30;
+        let idleLogoutTimer = null;
 
         function hasSessionHint() {
             try {
-                if (sessionStorage.getItem(SESSION_HINT_KEY) === '1') return true;
-                if (localStorage.getItem(SESSION_HINT_KEY) === '1') {
-                    sessionStorage.setItem(SESSION_HINT_KEY, '1');
-                    return true;
-                }
-                return false;
+                return sessionStorage.getItem(SESSION_HINT_KEY) === '1';
             } catch (e) {
                 return false;
             }
@@ -2700,13 +2697,28 @@
             try {
                 if (active) {
                     sessionStorage.setItem(SESSION_HINT_KEY, '1');
-                    localStorage.setItem(SESSION_HINT_KEY, '1');
                 } else {
                     sessionStorage.removeItem(SESSION_HINT_KEY);
-                    localStorage.removeItem(SESSION_HINT_KEY);
                 }
+                localStorage.removeItem(SESSION_HINT_KEY);
             } catch (e) {}
         }
+
+        function resetIdleLogoutTimer() {
+            if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
+            if (!currentUser || !auth) return;
+            idleLogoutTimer = setTimeout(async () => {
+                try {
+                    setSessionHint(false);
+                    await signOut(auth);
+                    window.showToast?.('Sesi berakhir otomatis karena tidak ada aktivitas. Silakan login kembali.', 'info');
+                } catch (e) {}
+            }, IDLE_LOGOUT_MINUTES * 60 * 1000);
+        }
+
+        ['click', 'keydown', 'mousemove', 'touchstart'].forEach((evt) => {
+            window.addEventListener(evt, resetIdleLogoutTimer, { passive: true });
+        });
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'marindo-invoice-app';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
@@ -3025,7 +3037,7 @@
                 db = getFirestore(app);
 
                 try {
-                    await setPersistence(auth, browserLocalPersistence);
+                    await setPersistence(auth, browserSessionPersistence);
                 } catch (pErr) {
                     console.warn('Persistence setup warning:', pErr);
                 }
@@ -3039,12 +3051,20 @@
                     await auth.authStateReady();
                 }
 
+                // Jika tab/browser baru dibuka kembali dan penanda sessionStorage tidak ada, paksa logout
+                if (auth.currentUser && !hasSessionHint()) {
+                    try {
+                        await signOut(auth);
+                    } catch (e) {}
+                }
+
                 const applyAuthState = (user) => {
                     const isEmailAccount = Boolean(user && !user.isAnonymous && user.email);
                     currentUser = isEmailAccount ? user : null;
 
                     if (isEmailAccount) {
                         setSessionHint(true);
+                        resetIdleLogoutTimer();
                         authOverlay?.classList.add('hidden', 'pointer-events-none');
                         authOverlay?.classList.remove('flex');
                         appHeader?.classList.remove('hidden');
@@ -3056,6 +3076,7 @@
                         attachCloudListeners(user);
                         if (window.lucide) window.lucide.createIcons();
                     } else {
+                        if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
                         setSessionHint(false);
                         cloudReady = false;
                         detachCloudListeners();
