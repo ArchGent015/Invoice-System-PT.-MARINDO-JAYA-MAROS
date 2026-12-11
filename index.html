@@ -423,9 +423,16 @@
             /* Tampilkan teks mirror cetak pada bagian form, tabel invoice, dan tabel lampiran */
             .a4-paper .has-form-mirror > .form-print-mirror,
             #invoice-items-table .print-mirror-text,
-            #container-lampiran-table .lampiran-print-mirror,
-            #lampiran-container-no-print {
+            #container-lampiran-table .lampiran-print-mirror {
                 display: block !important;
+            }
+
+            /* Pastikan Lampiran Kontainer tidak ikut tercetak jika checklist Lampiran Kontainer tidak aktif */
+            #container-lampiran-section.hidden {
+                display: none !important;
+            }
+            #container-lampiran-section:not(.hidden) #lampiran-container-no-print {
+                display: inline !important;
             }
 
             /* Pertahankan kotak border pada No. Invoice, Tanggal, Jatuh Tempo & No. PO saat dicetak */
@@ -498,196 +505,8 @@
                 break-before: page !important;
                 margin-top: 0 !important;
             }
-
-            .print-avoid-break {
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
-            }
-
-            /* Kop Surat: blok kiri rata kiri, blok kanan rata kanan tanpa bertabrakan */
-            #company-header-section {
-                display: flex !important;
-                flex-direction: row !important;
-                justify-content: space-between !important;
-                align-items: flex-start !important;
-                gap: 16px !important;
-                padding-top: 4px !important;
-                padding-bottom: 6px !important;
-                border-bottom: 1.75px solid #0a182b !important;
-            }
-
-            #company-header-left {
-                flex: 1 1 0% !important;
-                width: auto !important;
-                max-width: 112mm !important;
-                min-width: 0 !important;
-                display: flex !important;
-                flex-direction: row !important;
-                align-items: flex-start !important;
-                gap: 10px !important;
-                text-align: left !important;
-            }
-
-            #company-header-left > div:last-child {
-                flex: 1 1 0% !important;
-                min-width: 0 !important;
-                max-width: 100% !important;
-            }
-
-            #company-logo-img {
-                max-height: 60px !important;
-                max-width: 104px !important;
-                width: auto !important;
-                height: auto !important;
-                object-fit: contain !important;
-                margin-top: 2px !important;
-            }
-
-            #fallback-logo-svg {
-                width: 98px !important;
-                height: 58px !important;
-                margin-top: 2px !important;
-            }
-
-            #company-name-heading {
-                font-size: 20px !important;
-                font-weight: 800 !important;
-                line-height: 1.1 !important;
-                letter-spacing: -0.015em !important;
-                color: #0a182b !important;
-                text-align: left !important;
-                margin: 0 !important;
-            }
-
-            #company-tagline-text {
-                white-space: nowrap !important;
-                font-size: 8px !important;
-                font-weight: 700 !important;
-                letter-spacing: 0.015em !important;
-                line-height: 1.2 !important;
-                color: #0284c7 !important;
-                text-align: left !important;
-                margin-top: 2px !important;
-            }
-
-            #company-meta-block {
-                display: flex !important;
-                flex-direction: column !important;
-                align-items: flex-start !important;
-                gap: 1.5px !important;
-                margin-top: 2px !important;
-                text-align: left !important;
-                width: 100% !important;
-                max-width: 100% !important;
-            }
-
-            #company-meta-block #comp-address-wrap {
-                width: 100% !important;
-                max-width: 98mm !important;
-            }
-
-            #company-meta-block #comp-address-wrap > .form-print-mirror {
-                font-size: 8px !important;
-                line-height: 1.24 !important;
-                color: #475569 !important;
-                text-align: left !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                white-space: normal !important;
-                overflow-wrap: break-word !important;
-                word-break: break-word !important;
-                background: transparent !important;
-                border: none !important;
-                padding: 0 !important;
-                border-radius: 0 !important;
-            }
-
-            #company-contact-list {
-                display: flex !important;
-                flex-direction: column !important;
-                align-items: flex-start !important;
-                gap: 1px !important;
-                margin-top: 1px !important;
-                width: 100% !important;
-            }
-
-            #company-contact-list > div {
-                display: flex !important;
-                flex-direction: row !important;
-                align-items: baseline !important;
-                gap: 8px !important;
-                line-height: 1.22 !important;
-            }
-
-            #company-contact-list > div > span:first-child {
-                min-width: 44px !important;
-                font-size: 8.25px !important;
-                font-weight: 700 !important;
-                color: #1e293b !important;
-            }
-
-            #company-contact-list .has-form-mirror {
-                display: inline-flex !important;
-                align-items: baseline !important;
-            }
-
-            #company-contact-list .has-form-mirror > .form-print-mirror {
-                display: inline-block !important;
-                width: auto !important;
-                min-width: 0 !important;
-                max-width: none !important;
-                font-size: 8.25px !important;
-                font-weight: 400 !important;
-                line-height: 1.22 !important;
-                color: #475569 !important;
-                background: transparent !important;
-                border: none !important;
-                padding: 0 !important;
-                border-radius: 0 !important;
-                white-space: nowrap !important;
-            }
-
-            #company-header-right {
-                flex: 0 0 auto !important;
-                width: auto !important;
-                min-width: 62mm !important;
-                display: flex !important;
-                flex-direction: column !important;
-                align-items: flex-end !important;
-                text-align: right !important;
-                flex-shrink: 0 !important;
-            }
-
-            #company-header-right #doc-title-badge {
-                font-size: 13px !important;
-                padding: 4px 14px !important;
-                margin-bottom: 5px !important;
-                border-radius: 6px !important;
-                letter-spacing: 0.16em !important;
-            }
-
-            #company-header-right table {
-                width: auto !important;
-                border-collapse: separate !important;
-                border-spacing: 0 2.5px !important;
-            }
-
-            #company-header-right table td:first-child {
-                white-space: nowrap !important;
-                text-align: right !important;
-                padding-right: 10px !important;
-                font-size: 9.5px !important;
-                color: #64748b !important;
-            }
-
-            .a4-paper > div:first-of-type:not(.absolute) {
-                flex: 0 0 auto !important;
-            }
-
-            .container-attachment-page:not(.hidden) {
-                page-break-before: always !important;
-                break-before: page !important;
-                margin-top: 0 !important;
+            .container-attachment-page.hidden {
+                display: none !important;
             }
 
             .print-avoid-break {
@@ -1457,10 +1276,6 @@
                 margin-top: auto !important;
                 padding-top: 4px !important;
                 padding-bottom: 0 !important;
-            }
-
-            #lampiran-container-no-print {
-                display: inline !important;
             }
 
             #container-lampiran-section .has-form-mirror > .form-print-mirror {
@@ -6141,15 +5956,57 @@
             );
         }
 
+        async function cycleInvoiceStatusFromRekap(invNumber) {
+            const inv = getRekapList().find(item => item.invNumber === invNumber);
+            if (!inv) {
+                showToast('Data invoice tidak ditemukan.', 'warning');
+                return;
+            }
+            if (!window.CloudBridge || !window.CloudBridge.isReady()) {
+                showToast('Silakan masuk (Login) untuk mengubah status invoice.', 'warning');
+                return;
+            }
+
+            const statusOrder = ['Belum Lunas', 'DP / Sebagian', 'Lunas'];
+            const currentIdx = statusOrder.indexOf(inv.status);
+            const nextStatus = statusOrder[(currentIdx + 1) % statusOrder.length];
+
+            try {
+                await window.CloudBridge.saveInvoice({
+                    ...inv,
+                    status: nextStatus,
+                    updatedAt: new Date().toISOString()
+                });
+                if (document.getElementById('inv-number')?.value.trim() === invNumber) {
+                    const statusSelect = document.getElementById('inv-status');
+                    if (statusSelect) {
+                        statusSelect.value = nextStatus;
+                        updateReceiptPreviewData();
+                        saveDraftState();
+                    }
+                }
+                showToast(`Status ${invNumber} diubah menjadi "${nextStatus}".`, 'success');
+            } catch (err) {
+                showToast('Gagal mengubah status invoice: ' + err.message, 'error');
+            }
+        }
+
         function handleRekapMonthFilter() {
+            const startEl = document.getElementById('rekap-filter-start');
+            const endEl = document.getElementById('rekap-filter-end');
             const monthVal = document.getElementById('rekap-filter-month')?.value || '';
-            if (monthVal) {
-                const [y, m] = monthVal.split('-');
-                const lastDay = new Date(parseInt(y, 10), parseInt(m, 10), 0).getDate();
-                const startEl = document.getElementById('rekap-filter-start');
-                const endEl = document.getElementById('rekap-filter-end');
-                if (startEl) startEl.value = `${y}-${m}-01`;
-                if (endEl) endEl.value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+            if (!monthVal) {
+                if (startEl) startEl.value = '';
+                if (endEl) endEl.value = '';
+            } else {
+                const [y, m] = monthVal.split('-').map(Number);
+                if (y && m) {
+                    const firstDay = `${y}-${String(m).padStart(2, '0')}-01`;
+                    const lastDayNum = new Date(y, m, 0).getDate();
+                    const lastDay = `${y}-${String(m).padStart(2, '0')}-${String(lastDayNum).padStart(2, '0')}`;
+                    if (startEl) startEl.value = firstDay;
+                    if (endEl) endEl.value = lastDay;
+                }
             }
             renderRekapTable();
         }
@@ -6268,11 +6125,11 @@
 
                 let statusBadge = '';
                 if (inv.status === 'Lunas') {
-                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Lunas</span>';
+                    statusBadge = `<button type="button" onclick="cycleInvoiceStatusFromRekap('${escapeHtml(inv.invNumber)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 transition cursor-pointer" title="Klik untuk ganti status">Lunas</button>`;
                 } else if (inv.status === 'DP / Sebagian') {
-                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">DP / Sebagian</span>';
+                    statusBadge = `<button type="button" onclick="cycleInvoiceStatusFromRekap('${escapeHtml(inv.invNumber)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 transition cursor-pointer" title="Klik untuk ganti status">DP / Sebagian</button>`;
                 } else {
-                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Belum Lunas</span>';
+                    statusBadge = `<button type="button" onclick="cycleInvoiceStatusFromRekap('${escapeHtml(inv.invNumber)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 transition cursor-pointer" title="Klik untuk ganti status">Belum Lunas</button>`;
                 }
 
                 const tr = document.createElement('tr');
@@ -6327,22 +6184,6 @@
             });
 
             if (window.lucide) window.lucide.createIcons();
-        }
-
-        function loadInvoiceFromRekap(invNumber) {
-            const inv = getRekapList().find(item => item.invNumber === invNumber);
-            if (!inv) {
-                showToast('Data invoice tidak ditemukan.', 'warning');
-                return;
-            }
-            switchTab('editor');
-            applyRecapRecordToLogisticsDoc(inv, 'INVOICE');
-            if (inv.totalUnit && document.getElementById('table-total-unit')) {
-                document.getElementById('table-total-unit').value = inv.totalUnit;
-                handleTotalUnitChange(inv.totalUnit);
-            }
-            saveDraftState();
-            showToast(`Invoice ${invNumber} dimuat ke editor.`, 'info');
         }
 
         function openLogisticsDocFromRekap(invNumber, targetMode = 'PACKING_LIST') {
@@ -6588,6 +6429,7 @@
         function printInvoiceDocument() {
             if (isPrintInProgress) return;
             isPrintInProgress = true;
+            toggleContainerLampiran();
             updatePrintTimestamp();
             recalculateAll();
             prepareCleanPrintMirrors();
